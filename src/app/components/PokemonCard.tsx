@@ -6,14 +6,25 @@ interface Props {
   pokemon: Pokemon;
   isSelected?: boolean;
   onClick?: () => void;
+  isFavorite?: boolean;
+  onToggleFavorite?: () => void;
+  onAddToTeam?: () => void;
+  isTeamMember?: boolean;
+  teamIsFull?: boolean;
 }
 
 export default function PokemonCard({
   pokemon,
   isSelected = false,
   onClick,
+  isFavorite = false,
+  onToggleFavorite,
+  onAddToTeam,
+  isTeamMember = false,
+  teamIsFull = false,
 }: Props) {
   const spriteUrl = pokemon.sprites.front_default ?? pokemon.sprites.other['official-artwork'].front_default;
+  const canAdd = !isTeamMember && !teamIsFull;
 
   return (
     <div
@@ -26,7 +37,20 @@ export default function PokemonCard({
     >
       <div className="mb-1 flex items-start justify-between">
         <span className="text-[10px] text-slate-600 font-mono">#{String(pokemon.id).padStart(3, '0')}</span>
-        <span className="text-[10px] uppercase tracking-wider text-slate-500">Starter</span>
+        <button
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
+            onToggleFavorite?.();
+          }}
+          className={`rounded-full px-2 py-1 text-[10px] transition-colors ${
+            isFavorite
+              ? 'bg-pink-500 text-white hover:bg-pink-400'
+              : 'bg-slate-800 text-slate-400 hover:bg-slate-700 hover:text-slate-100'
+          }`}
+        >
+          {isFavorite ? '❤️' : '🤍'}
+        </button>
       </div>
 
       <div className="flex justify-center items-center h-24 mb-2">
@@ -58,6 +82,22 @@ export default function PokemonCard({
           </span>
         ))}
       </div>
+
+      <button
+        type="button"
+        onClick={(event) => {
+          event.stopPropagation();
+          onAddToTeam?.();
+        }}
+        disabled={!canAdd}
+        className={`mt-2 w-full rounded-full px-3 py-2 text-[11px] font-semibold transition-colors ${
+          canAdd
+            ? 'bg-green-500 text-white hover:bg-green-400'
+            : 'bg-slate-800 text-slate-500 cursor-not-allowed'
+        }`}
+      >
+        {isTeamMember ? 'Já na equipe' : teamIsFull ? 'Equipe cheia' : '➕ Adicionar à Equipe'}
+      </button>
     </div>
   );
 }

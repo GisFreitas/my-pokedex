@@ -5,9 +5,22 @@ interface HeaderProps {
   onSearch: (value: string) => void;
   loadedCount: number;
   totalCount: number;
+  showOnlyFavorites: boolean;
+  onToggleFavorites: () => void;
+  favoriteCount: number;
+  onRandomSelect: () => void;
 }
 
-export default function Header({ search, onSearch, loadedCount, totalCount }: HeaderProps) {
+export default function Header({
+  search,
+  onSearch,
+  loadedCount,
+  totalCount,
+  showOnlyFavorites,
+  onToggleFavorites,
+  favoriteCount,
+  onRandomSelect,
+}: HeaderProps) {
   return (
     <header className="flex items-center gap-3 border-b border-[#1e2038] bg-[#0a0b15] px-4 py-3">
       <div className="flex min-w-0 items-center gap-2">
@@ -34,9 +47,32 @@ export default function Header({ search, onSearch, loadedCount, totalCount }: He
         </div>
       </div>
 
-      <div className="shrink-0 text-right">
-        <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Loaded</p>
-        <p className="text-sm font-bold text-slate-200">{loadedCount} / {totalCount}</p>
+      <div className="flex flex-col items-end gap-2 shrink-0 text-right">
+        <div className="flex gap-2">
+          <button
+            type="button"
+            onClick={onRandomSelect}
+            className="rounded-full border border-slate-700 bg-transparent px-3 py-1 text-[11px] font-semibold text-slate-400 transition-colors hover:border-slate-500 hover:text-slate-200"
+          >
+            🎲 Aleatório
+          </button>
+          <button
+            type="button"
+            onClick={onToggleFavorites}
+            className={`rounded-full border px-3 py-1 text-[11px] font-semibold transition-colors ${
+              showOnlyFavorites
+                ? 'border-pink-500 bg-pink-500/15 text-pink-300'
+                : 'border-slate-700 bg-transparent text-slate-400 hover:border-slate-500 hover:text-slate-200'
+            }`}
+          >
+            {showOnlyFavorites ? '❤️ Favoritos' : '🤍 Favoritos'}
+          </button>
+        </div>
+        <div>
+          <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Loaded</p>
+          <p className="text-sm font-bold text-slate-200">{loadedCount} / {totalCount}</p>
+        </div>
+        <p className="text-[10px] text-slate-500">Favoritos: {favoriteCount}</p>
       </div>
     </header>
   );
